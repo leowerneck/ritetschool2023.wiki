@@ -104,6 +104,8 @@ savefig(outfile, dpi=150)
 close(fig)
 ```
 
+![Radial velocity example image](https://github.com/leowerneck/ritetschool2023/blob/main/resources/vr_00000000.png)
+
 <a id='movie'></a>
 # Step 5: Generating a movie ([go to overview](#overview))
 
