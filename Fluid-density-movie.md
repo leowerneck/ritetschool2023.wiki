@@ -9,6 +9,8 @@ In this part of the tutorial we will discuss how to:
 4. [Step 4](#images): Generate images of the density on the $xy$-plane using [`matplotlib`](https://matplotlib.org);
 5. [Step 5](#movie): Combine the images into a movie using [`ffmpeg`](https://ffmpeg.org).
 
+We also provide a start-to-finish example code [here](#final).
+
 Because this script was used to post-process actual simulation data, some assumptions were made that are not generally applicable. For example:
 
 1. The output `HDF5` files are expected to inside directories `output_directory_01`–`output_directory_20`;
@@ -17,8 +19,6 @@ Because this script was used to post-process actual simulation data, some assump
 Except for those two assumptions, all of the code described here should be generally applicable.
 
 Another word of caution is that while the discussion in steps 1–4 focus on the code that perform the post-processing, the start-to-finish code goes a bit further and uses Python's [`multiprocessing`](https://docs.python.org/3/library/multiprocessing.html) to process the images in parallel. This may not be desirable to everyone, particularly if you are running these scripts on the login node of HPC systems (which you shouldn't do!). We provide instructions on how to remove the `multiprocessing` dependence for those not interested in using it.
-
-We provide the start-to-finish example [here](#final).
 
 <a id='read_in'></a>
 # Step 1: Reading in the simulation data ([go to overview](#overview))
@@ -122,7 +122,7 @@ We now generate the movie in a separate step. After running the python script on
 ffmpeg -framerate 15 -pattern_type glob -i '*.png' -c:v libx264 rho.mp4
 ```
 
-<a id='read_in'></a>
+<a id='final'></a>
 # Putting it all together ([go to overview](#overview))
 
 ```py
@@ -154,6 +154,7 @@ def process_one_iteration(it):
 
     # Now access the data directly and convert units
     rho_uniform.data *= D.value
+    t   = rho_all.time_at_iteration(it) * T.value
     x   = x_uniform.data * L.value
     y   = y_uniform.data * L.value
     rho = rho_uniform.log10().data
@@ -162,6 +163,7 @@ def process_one_iteration(it):
     fig, ax = subplots(figsize=(4,4))
     im  = pcolormesh(x, y, rho, cmap="gnuplot", vmin=9, vmax=15)
     cb  = fig.colorbar(im, label=r"$\log_{10}\left(\rho\ [\mathrm{g/cm^{3}}]\right)$")
+    ax.set_title(f"$t = {t:.2f}$ ms")
     ax.set_xlabel(r"$x$ [km]")
     ax.set_ylabel(r"$y$ [km]")
     outfile = join(outdir, f"rho_{it:08d}.png")
