@@ -67,15 +67,15 @@ AHFinderDirect::initial_guess__coord_sphere__radius  [1] = 0.3
 AHFinderDirect::origin_x                             [1] = 5
 AHFinderDirect::origin_y                             [1] = -2
 AHFinderDirect::origin_z                             [1] = 0.5
-AHFinderDirect::initial_guess__coord_sphere__x_center[1] = AHFinderDirect::origin_x
-AHFinderDirect::initial_guess__coord_sphere__y_center[1] = AHFinderDirect::origin_y
-AHFinderDirect::initial_guess__coord_sphere__z_center[1] = AHFinderDirect::origin_z
+AHFinderDirect::initial_guess__coord_sphere__x_center[1] = AHFinderDirect::origin_x[1]
+AHFinderDirect::initial_guess__coord_sphere__y_center[1] = AHFinderDirect::origin_y[1]
+AHFinderDirect::initial_guess__coord_sphere__z_center[1] = AHFinderDirect::origin_z[1]
 AHFinderDirect::which_surface_to_store_info          [1] = 0
 ```
 
 Disclaimer: I am not certain what the parameter `AHFinderDirect::move_origins` does, but I found greater success after adding it!
 
-Now let us assume we have two black holes on the grid, one located at $(x,y,z)=(-5,0,0)$ and one at $(x,y,z)=(+5,0,00$. One possible configuration for `SphericalSurfaces` and `AHFinderDirect` that is able to handle both horizons is
+Now let us assume we have two black holes on the grid, one located at $(x,y,z)=(-5,0,0)$ and one at $(x,y,z)=(+5,0,0)$. One possible configuration for `SphericalSurfaces` and `AHFinderDirect` that is able to handle both horizons is
 
 ```
 #-----------------------------------------------------------
@@ -98,9 +98,54 @@ AHFinderDirect::initial_guess__coord_sphere__x_center[1] = AHFinderDirect::origi
 AHFinderDirect::which_surface_to_store_info          [1] = 0
 
 AHFinderDirect::initial_guess__coord_sphere__radius  [2] = 0.3
-AHFinderDirect::origin_x                             [2] = 5
+AHFinderDirect::origin_x                             [2] = -5
 AHFinderDirect::initial_guess__coord_sphere__x_center[2] = AHFinderDirect::origin_x[2]
 AHFinderDirect::which_surface_to_store_info          [2] = 1
 ```
 
 # `QuasiLocalMeasures`
+
+Let us continue with our previous example of having two spherical surfaces and two apparent horizons on the grid. We can now use the thorn `QuasiLocalMeasures` to compute useful quantities associated with the apparent horizon, such as its linear and angular momentum. We will again not worry about how this is done and focus exclusively on the most basic configuration for this thorn, asking the reader to refer to the [official thorn documentation](https://einsteintoolkit.org/thornguide/EinsteinAnalysis/QuasiLocalMeasures/documentation.html) for more information.
+
+```
+QuasiLocalMeasures::verbose       = "yes"
+QuasiLocalMeasures::num_surfaces  = 2
+QuasiLocalMeasures::surface_index = [0, 1]
+```
+
+Note that `QuasiLoccalMeasures` is capable of computing quantities other than those associated with apparent horizons. It can also compute, for example, integrals on spherical surfaces, which can give us the ADM mass and momentum, for example. To do that, we can set up additional spherical surfaces and ask `QuasiLocalMeasures` to work on them as well. The example below does this by adding two extra surfaces at $r=512$ and $r=1024$.
+
+```
+#-----------------------------------------------------------
+# Parameters for thorn: CactusNumerical/SphericalSurface
+#-----------------------------------------------------------
+SphericalSurface::nsurfaces = 4
+SphericalSurface::maxntheta = 81
+SphericalSurface::maxnphi   = 120
+SphericalSurface::ntheta    = [SphericalSurface::maxntheta, SphericalSurface::maxntheta, SphericalSurface::maxntheta, SphericalSurface::maxntheta]
+SphericalSurface::nphi      = [SphericalSurface::maxnphi  , SphericalSurface::maxnphi  , SphericalSurface::maxnphi  , SphericalSurface::maxnphi]
+SphericalSurface::radius        = [0, 0, 512, 1024]
+SphericalSurface::set_spherical = ["no", "no", "yes", "yes"]
+
+#-----------------------------------------------------------
+# Parameters for thorn: EinsteinAnalysis/AHFinderDirect
+#-----------------------------------------------------------
+AHFinderDirect::N_horizons                               = 2
+AHFinderDirect::move_origins                             = yes
+AHFinderDirect::initial_guess__coord_sphere__radius  [1] = 0.3
+AHFinderDirect::origin_x                             [1] = 5
+AHFinderDirect::initial_guess__coord_sphere__x_center[1] = AHFinderDirect::origin_x[1]
+AHFinderDirect::which_surface_to_store_info          [1] = 0
+
+AHFinderDirect::initial_guess__coord_sphere__radius  [2] = 0.3
+AHFinderDirect::origin_x                             [2] = -5
+AHFinderDirect::initial_guess__coord_sphere__x_center[2] = AHFinderDirect::origin_x[2]
+AHFinderDirect::which_surface_to_store_info          [2] = 1
+
+#-----------------------------------------------------------
+# Parameters for thorn: EinsteinAnalysis/QuasiLocalMeasures
+#-----------------------------------------------------------
+QuasiLocalMeasures::verbose       = "yes"
+QuasiLocalMeasures::num_surfaces  = 4
+QuasiLocalMeasures::surface_index = [0, 1, 2, 3]
+```
